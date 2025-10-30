@@ -1,0 +1,124 @@
+version: "3.9"
+services:
+  postgres:
+    container_name: postgres_container
+    image: postgres
+    command:
+      - "postgres"
+      - "-c"
+      - "max_connections=50"
+      - "-c"
+      - "shared_buffers=1GB"
+      - "-c"
+      - "effective_cache_size=4GB"
+      - "-c"
+      - "work_mem=16MB"
+      - "-c"
+      - "maintenance_work_mem=512MB"
+      - "-c"
+      - "random_page_cost=1.1"
+      - "-c"
+      - "temp_file_limit=10GB"
+      - "-c"
+      - "log_min_duration_statement=200ms"
+      - "-c"
+      - "idle_in_transaction_session_timeout=10s"
+      - "-c"
+      - "lock_timeout=1s"
+      - "-c"
+      - "statement_timeout=60s"
+      - "-c"
+      - "shared_preload_libraries=pg_stat_statements"
+      - "-c"
+      - "pg_stat_statements.max=10000"
+      - "-c"
+      - "pg_stat_statements.track=all"
+    environment:
+      POSTGRES_DB: "MarchCat"
+      POSTGRES_USER: "Bogos"
+      POSTGRES_PASSWORD: "07502530"
+      PGDATA: "/home/$USER/Documents/MarchcatPostgres/mc-data"
+    volumes:
+     - ./Postgre MC DB:/docker-entrypoint-initdb.d
+    #  - ./MC PG DB SQLs:/docker-ectrypoint-initdb.d
+    #  - /data/db:/var/lib/postgresql/data
+     - mc-data:/home/$USER/Documents/MarchcatPostgres
+    ports:
+      - "5432:5432"
+      #- "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U Bogos -d MarchCat"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 4G
+    networks:
+      - postgres  
+  pgadmin:
+    container_name: pgadmin_container
+    image: dpage/pgadmin4:latest
+    environment:
+      PGADMIN_DEFAULT_EMAIL: "3yazik@gmail.com"
+      PGADMIN_DEFAULT_PASSWORD: "111"
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+    ports:
+      - "5050:80"
+    depends_on:   
+      - postgres
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 1G
+    networks:
+      - postgres
+    
+  marchcat:
+    build:
+      context: ./MarchCat
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres_container:5432/MarchCat
+      - SPRING_DATASOURCE_USERNAME=Bogos
+      - SPRING_DATASOURCE_PASSWORD=07502530
+    volumes:
+      - /var/lib/MarchCat/:/var/lib/MarchCat/
+    depends_on:
+      - postgres
+    networks:
+      - postgres
+
+  marchcat-storage:
+    build:
+      context: ./MarchCat Storage
+      dockerfile: Dockerfile
+    ports:
+      - "8081:8081"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres_container:5432/MarchCat
+      - SPRING_DATASOURCE_USERNAME=Bogos
+      - SPRING_DATASOURCE_PASSWORD=07502530
+    volumes:
+      - /var/lib/MarchCat_Storage/:/var/lib/MarchCat_Storage/
+    depends_on:
+      - postgres
+    networks:
+      - postgres
+volumes:
+  mc-data:
+  pgadmin-data:
+
+networks:
+  postgres:
+    driver: bridge
