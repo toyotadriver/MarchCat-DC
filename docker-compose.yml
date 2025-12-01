@@ -1,4 +1,4 @@
-version: "3.9"
+#version: "3.9"
 services:
   postgres:
     container_name: postgres_container
@@ -88,10 +88,12 @@ services:
       dockerfile: Dockerfile
     ports:
       - "8080:8080"
+    env_file:
+      - .env
     environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres_container:5432/MarchCat
-      - SPRING_DATASOURCE_USERNAME=Bogos
-      - SPRING_DATASOURCE_PASSWORD=07502530
+      SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres_container:5432/MarchCat"
+      SPRING_DATASOURCE_USERNAME: "Bogos"
+      SPRING_DATASOURCE_PASSWORD: "07502530"
     volumes:
       - /var/lib/MarchCat/:/var/lib/MarchCat/
     depends_on:
@@ -105,10 +107,12 @@ services:
       dockerfile: Dockerfile
     ports:
       - "8081:8081"
+    env_file:
+      - .env
     environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres_container:5432/MarchCat
-      - SPRING_DATASOURCE_USERNAME=Bogos
-      - SPRING_DATASOURCE_PASSWORD=07502530
+      SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres_container:5432/MarchCat"
+      SPRING_DATASOURCE_USERNAME: "Bogos"
+      SPRING_DATASOURCE_PASSWORD: "07502530"
     volumes:
       - /var/lib/MarchCat_Storage/:/var/lib/MarchCat_Storage/
     depends_on:
