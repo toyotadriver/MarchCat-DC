@@ -94,12 +94,17 @@ services:
       SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres_container:5432/MarchCat"
       SPRING_DATASOURCE_USERNAME: "Bogos"
       SPRING_DATASOURCE_PASSWORD: "07502530"
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: 6379
+      SPRING_REDIS_PASSWORD: 123123
     volumes:
       - /var/lib/MarchCat/:/var/lib/MarchCat/
     depends_on:
       - postgres
+      - redis
     networks:
       - postgres
+      - redis
 
   marchcat-storage:
     build:
@@ -119,10 +124,28 @@ services:
       - postgres
     networks:
       - postgres
+  redis:
+    container_name: redis
+    image: redis
+    #restart: unless-stopped 
+    ports:
+      - "6379:6379"
+    environment:
+      REDIS_PASSWORD: 123123
+      #REDIS_URL: redis://redis:6379
+    volumes:
+      - redis-data:/home/$USER/Documents/MarchcatRedis
+    command: /bin/sh -c "redis-server --requirepass $$REDIS_PASSWORD" --appendonly yes
+    networks:
+      - redis
+
 volumes:
   mc-data:
   pgadmin-data:
+  redis-data:
 
 networks:
   postgres:
+    driver: bridge
+  redis:
     driver: bridge
