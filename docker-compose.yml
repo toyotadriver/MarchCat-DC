@@ -135,7 +135,7 @@ services:
       #REDIS_URL: redis://redis:6379
     volumes:
       - redis-data:/home/$USER/Documents/MarchcatRedis
-    command: /bin/sh -c "redis-server --requirepass $$REDIS_PASSWORD" --appendonly yes
+    command: /bin/sh -c "redis-server --requirepass $$REDIS_PASSWORD" --appendonly no
     networks:
       - redis
 
